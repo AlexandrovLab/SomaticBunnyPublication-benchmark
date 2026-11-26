@@ -66,7 +66,7 @@ STAGES = [
         SAVE_CSV_SAGE|SAVE_CSV_STRELKA|SAVE_CSV_MuSE|SAVE_CSV_Mutect2
         )$""", re.X)),
     ("SV/CNV analysis", re.compile(r"""^(
-        MANTA|Delly_.*|Create_sample_tsv|CNVkit|CNVkit_buildcnn|CNVKIT_.*|ASCAT|ASCAT_.*
+        MANTA|MANTA_.*|Delly_.*|Create_sample_tsv|CNVkit|CNVkit_buildcnn|CNVKIT_.*|ASCAT|ASCAT_.*
         )$""", re.X)),
     ("setup/reporting", re.compile(r"""^(
         BQSR_INTERVALS|GENERATE_INTERVALS|CREATE_INTERVALS_BED|BUILD_INTERVALS|TABIX_BGZIPTABIX_INTERVAL_.*|
