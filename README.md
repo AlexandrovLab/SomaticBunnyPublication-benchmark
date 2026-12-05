@@ -30,6 +30,7 @@ runs/          one directory of records per completed run, runs/<pipeline>/<data
 scripts/       collect_provenance.sh, benchmark_metrics.py, plot_metrics.py, resource_usage.py, pon_flag_counts.py
 tables/        metrics.tsv, pon_flag_counts.tsv (generated)
 figures/       one PNG per metric (generated)
+figure4/       make_figure4.py and its helpers: Figure 4, the consensus scenarios S1-S6 (figure4/README.md)
 METRICS.md     metric and stage definitions
 ```
 
@@ -118,6 +119,22 @@ each benchmark run, per sample and variant type, is reported with
 ```bash
 python3 scripts/pon_flag_counts.py /path/to/launch_dir/RESULTS/POST --out tables/pon_flag_counts_<dataset>.tsv
 ```
+
+## Figure 4: consensus scenarios
+
+`figure4/make_figure4.py` draws Figure 4 from the `RESULTS/POST` folder of the SomaticBunny WGS 90x
+run: the number of mutations and the tumor VAF distribution in each of the six consensus scenarios
+(all samples), and for each sample the COSMIC SBS signatures assigned, the non-silent mutations in
+OSCC driver genes and the SBS96 profile per scenario. It also draws two extended-data figures per
+sample: the SBS96 profile of the low-VAF SNVs in each scenario and that of the SNVs dropped from
+one scenario to the next.
+
+```bash
+python figure4/make_figure4.py --post-dir /path/to/POST --out-dir Fig4_output
+```
+
+Inputs, the preparation step (VAF table of scenario 1), environments, outputs and methods are in
+[`figure4/README.md`](figure4/README.md).
 
 ## Datasets and sample sheets
 
