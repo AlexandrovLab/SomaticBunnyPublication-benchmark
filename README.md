@@ -29,7 +29,7 @@ env/           env_nf.yml
 runs/          one directory of records per completed run, runs/<pipeline>/<dataset>/ (runs/README.md)
 scripts/       collect_provenance.sh, benchmark_metrics.py, plot_metrics.py, resource_usage.py, pon_flag_counts.py
 tables/        metrics.tsv, pon_flag_counts.tsv (generated)
-figures/       one PNG per metric (generated)
+figures/       Fig. 2 (SomaticBunny per process) and Fig. 3 (SomaticBunny vs Sarek), PNG and PDF (generated)
 METRICS.md     metric and stage definitions
 ```
 
@@ -103,8 +103,50 @@ python3 scripts/benchmark_metrics.py \
     --run SomaticBunny_WGS30x=runs/somaticbunny/wgs_30x --run Sarek_WGS30x=runs/sarek/wgs_30x \
     --run SomaticBunny_WES=runs/somaticbunny/wes       --run Sarek_WES=runs/sarek/wes \
     --out tables/metrics.tsv
-python3 scripts/plot_metrics.py tables/metrics.tsv figures/
 ```
+
+### Figures 2 and 3
+
+`plot_metrics.py` reads the same run records and draws the two figures per process and per sample:
+
+```bash
+python3 scripts/plot_metrics.py \
+    --samples downsampling/samples.txt --samples WES=downsampling/samples_wes.txt \
+    --run SomaticBunny_WES=runs/somaticbunny/wes       --run Sarek_WES=runs/sarek/wes \
+    --run SomaticBunny_WGS30x=runs/somaticbunny/wgs_30x --run Sarek_WGS30x=runs/sarek/wgs_30x \
+    --run SomaticBunny_WGS60x=runs/somaticbunny/wgs_60x --run Sarek_WGS60x=runs/sarek/wgs_60x \
+    --run SomaticBunny_WGS90x=runs/somaticbunny/wgs_90x --run Sarek_WGS90x=runs/sarek/wgs_90x \
+    --outdir figures --table tables/per_sample_process_metrics.tsv
+```
+
+`--samples` takes the patient names as a comma list or a file with one name per line;
+`--samples WES=...` sets them for one dataset only (defaults: `downsampling/samples.txt` for WGS,
+`downsampling/samples_wes.txt` for WES). Every task is assigned
+to a process group (BWA_MEM, MKDUP, RECAL, CRAM_PROCESSING, QC, MUTECT2, STRELKA, MuSE, SAGE,
+FREEBAYES, POST; SV/CNV tools are left out) and to a patient by finding the patient names in the
+task's command, taken from the run's HTML report (`report*.html`, saved by `collect_provenance.sh`),
+and in its Nextflow tag (Sarek tags its tasks). For BWA_MEM, MKDUP, RECAL and CRAM_PROCESSING the
+command also names the sample as `<patient>..._normal` or `<patient>..._tumor`; a task naming
+neither, both, or no patient stops the script. Realtime and CPU time are summed per sample (those
+four groups) or per tumor/normal pair (all other groups), memory is the largest single task, and
+bars are the mean over the five patients with the standard deviation as error bar. Tasks naming no
+patient (interval preparation, MULTIQC) are split equally among all patients, tasks naming several
+(combined reports) among those. The per-patient values are written to
+`tables/per_sample_process_metrics.tsv`.
+
+- `fig2_somaticbunny_resources`: SomaticBunny only, WES and WGS 30x, 60x and 90x. A: BWA_MEM,
+  MKDUP and RECAL per normal and tumor coverage (WES normal, 30x normal, 40x normal, WES tumor,
+  30x, 60x and 90x tumor), and QC per dataset; B: MUTECT2, STRELKA, MuSE, SAGE and POST per dataset. Rows:
+  realtime (min), CPU hours (hr), memory (GB).
+- `fig3_somaticbunny_vs_sarek`: WES, WGS 30x, 60x and 90x, SomaticBunny next to Sarek. A, mean
+  CPU time per patient; B, the alignment groups stacked; C, the variant-calling groups stacked
+  (A = B + C).
+
+Both figures show WES, WGS 30x, 60x and 90x (`--datasets` for Fig. 2, `--fig3-datasets` for
+Fig. 3, default `WES,WGS30x,WGS60x,WGS90x` for both); a dataset without runs is left out.
+
+Coverage labels default to 30x/30x, 30x/60x and 40x/90x (normal/tumor, see
+`downsampling/README.md`); change them with `--coverage WGS90x=40x/90x`.
 
 `scripts/resource_usage.py runs/somaticbunny/*` lists per-process peak memory, CPU use and
 realtime from the run records (used to size SomaticBunny's resource requests).
