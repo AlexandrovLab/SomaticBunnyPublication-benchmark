@@ -14,7 +14,8 @@
 #   tool_versions.txt      conda list --explicit of every environment under work/conda/
 #                          (Sarek: also results/pipeline_info/nf_core_sarek_software_mqc_versions.yml)
 #   database_check.txt     SomaticBunny: bin/verify_database.sh --hash of the database (needs SOMATICBUNNY_DIR)
-#   disk_usage.txt         du -sh of work/ and the results directory, before any cleanup
+#   disk_usage.txt         du -sh of work/ and the results directory, before any cleanup, and their
+#                          exact sizes in bytes (du -s -B1), read by plot_metrics.py for Fig. 3D
 set -euo pipefail
 
 PIPELINE="${1:?usage: collect_provenance.sh somaticbunny|sarek <dataset> [--db <database_path>]}"
@@ -70,6 +71,8 @@ fi
 {
     echo "measured $(date -u +%Y-%m-%dT%H:%M:%SZ), before any cleanup (work/ kept until this measurement)"
     du -sh work "$RESULTS" 2>/dev/null
+    echo "# bytes"
+    du -s -B1 work "$RESULTS" 2>/dev/null
 } > "$OUT/disk_usage.txt"
 
 echo "written to $OUT:"
