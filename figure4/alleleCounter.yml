@@ -1,0 +1,33 @@
+name: alleleCounter
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - _libgcc_mutex=0.1
+  - _openmp_mutex=4.5
+  - bzip2=1.0.8
+  - c-ares=1.34.5
+  - ca-certificates=2025.4.26
+  - cancerit-allelecount=4.0.2
+  - curl=7.88.1
+  - htslib=1.9
+  - keyutils=1.6.1
+  - krb5=1.20.1
+  - libcurl=7.88.1
+  - libdeflate=1.6
+  - libedit=3.1.20250104
+  - libev=4.33
+  - libgcc=14.2.0
+  - libgcc-ng=14.2.0
+  - libgomp=14.2.0
+  - libnghttp2=1.58.0
+  - libssh2=1.11.0
+  - libstdcxx=14.2.0
+  - libstdcxx-ng=14.2.0
+  - libzlib=1.2.13
+  - ncurses=6.5
+  - openssl=3.5.0
+  - xz=5.2.6
+  - zlib=1.2.13
+  - zstd=1.5.6
